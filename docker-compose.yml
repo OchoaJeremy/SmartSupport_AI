@@ -1,0 +1,11 @@
+services:
+  smartsupport:
+    build: .
+    container_name: smartsupport-ai
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

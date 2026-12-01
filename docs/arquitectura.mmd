@@ -1,0 +1,13 @@
+flowchart TD
+    A[Operador] --> B[Interfaz Streamlit]
+    B --> C[Motor de análisis]
+    C --> D{API Key disponible}
+    D -->|Sí| E[API OpenAI]
+    D -->|No| F[Modo demostración]
+    E --> G[Resultado normalizado]
+    F --> G
+    G --> H[SQLite]
+    H --> I[Dashboard y solicitudes]
+    H --> J[Exportación CSV]
+    K[GitHub Actions] --> L[Pruebas pytest]
+    M[Docker] --> B
