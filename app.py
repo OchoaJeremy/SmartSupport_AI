@@ -1,6 +1,7 @@
 import html
 from datetime import datetime
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -93,13 +94,59 @@ st.markdown(
     p, label, .stMarkdown { color: var(--ss-ink); }
     [data-testid="stCaptionContainer"] p { color: var(--ss-muted) !important; }
 
-    /* Ocultar elementos nativos de Streamlit */
+    /* Mantener visible el encabezado para poder volver a desplegar el sidebar.
+       Streamlit coloca aquí el control nativo de expandir/contraer. */
     [data-testid="stHeader"] {
-        display: none;
+        display: flex !important;
+        visibility: visible !important;
+        background: transparent !important;
+        height: 2.75rem !important;
+        z-index: 999990 !important;
     }
 
+    [data-testid="stSidebarCollapsedControl"] {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        position: fixed !important;
+        top: .65rem !important;
+        left: .65rem !important;
+        z-index: 999999 !important;
+    }
+
+    [data-testid="stSidebarCollapsedControl"] button {
+        color: #FFFFFF !important;
+        background: #30275D !important;
+        border: 1px solid #51418C !important;
+        border-radius: 9px !important;
+        min-width: 2.25rem !important;
+        min-height: 2.25rem !important;
+        box-shadow: 0 3px 10px rgba(25, 24, 62, .18) !important;
+    }
+
+    [data-testid="stSidebarCollapsedControl"] button:hover {
+        background: #493B82 !important;
+        color: #FFFFFF !important;
+    }
+
+    /* No ocultar la barra de herramientas: Streamlit puede colocar allí
+       el control nativo para volver a abrir el sidebar cuando está contraído. */
     [data-testid="stToolbar"] {
-        display: none;
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        z-index: 999999 !important;
+    }
+
+    /* Asegurar que el botón de expandir siga disponible con el sidebar cerrado. */
+    [data-testid="stSidebarCollapsedControl"],
+    [data-testid="stSidebarCollapsedControl"] button {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
     }
 
     [data-testid="stDecoration"] {
@@ -152,18 +199,6 @@ st.markdown(
         color: #AAA8D2 !important;
         font-size: .82rem;
         margin: 0 0 1.6rem 2.85rem;
-    }
-    section[data-testid="stSidebar"] [data-testid="stRadio"] label {
-        padding: .55rem .65rem;
-        border-radius: 10px;
-        font-weight: 600;
-        font-size: .92rem;
-    }
-    section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-        background: rgba(255,255,255,.08);
-    }
-    section[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
-        gap: .18rem;
     }
     .ss-sidebar-note {
         margin-top: 2rem;
@@ -388,6 +423,93 @@ st.markdown(
         .ss-card-value { font-size: 1.45rem; }
         .ss-form-shell { padding: 1rem; }
     }
+
+
+    /* Botones: texto blanco y mayor contraste */
+    .stButton > button,
+    .stFormSubmitButton > button,
+    .stDownloadButton > button,
+    [data-testid="stDownloadButton"] button {
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+        font-size: 0.92rem !important;
+        letter-spacing: 0.01em;
+    }
+
+    /* Forzar el color en los elementos internos */
+    .stButton > button *,
+    .stFormSubmitButton > button *,
+    .stDownloadButton > button *,
+    [data-testid="stDownloadButton"] button * {
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+    }
+
+    /* Hover */
+    .stButton > button:hover,
+    .stFormSubmitButton > button:hover,
+    .stDownloadButton > button:hover {
+        background: linear-gradient(105deg, #6845ED, #5030CE) !important;
+        color: #FFFFFF !important;
+    }
+
+    
+    /* SIDEBAR - NAVEGACIÓN CON BOTONES E ICONOS */
+    [data-testid="stSidebar"] [class*="st-key-nav_"] {
+        width: 100%;
+    }
+
+    [data-testid="stSidebar"] .stButton {
+        width: 100%;
+        margin: 0 0 5px 0;
+    }
+
+    [data-testid="stSidebar"] .stButton > button {
+        width: 100%;
+        min-height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 11px;
+        padding: 9px 12px !important;
+        border-radius: 10px !important;
+        text-align: left !important;
+        box-shadow: none !important;
+        transition: background .18s ease, border-color .18s ease !important;
+    }
+
+    [data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+        color: #D6D2E7 !important;
+        background: transparent !important;
+        border: 1px solid transparent !important;
+    }
+
+    [data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+        color: #FFFFFF !important;
+        background: #28234C !important;
+        border-color: #39335F !important;
+        transform: none !important;
+    }
+
+    [data-testid="stSidebar"] .stButton > button[kind="primary"] {
+        color: #FFFFFF !important;
+        background: #30275D !important;
+        border: 1px solid #51418C !important;
+        font-weight: 700 !important;
+        transform: none !important;
+    }
+
+    [data-testid="stSidebar"] .stButton > button p,
+    [data-testid="stSidebar"] .stButton > button span {
+        color: inherit !important;
+        font-size: .9rem !important;
+        font-weight: inherit !important;
+    }
+
+    [data-testid="stSidebar"] .stButton > button:focus {
+        box-shadow: 0 0 0 2px rgba(145, 119, 255, .3) !important;
+    }
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -413,6 +535,33 @@ def priority_badge(priority):
         f'<span class="ss-priority {cls}">'
         f'<span class="ss-priority-dot"></span>{label}</span>'
     )
+
+
+def style_ticket_table(dataframe):
+    """Aplica colores consistentes a prioridad y estado en las tablas."""
+    styled = dataframe.style
+
+    priority_styles = {
+        "Alta": "background-color: #FDEBED; color: #B42332; font-weight: 700;",
+        "Media": "background-color: #FFF3DF; color: #A45B08; font-weight: 700;",
+        "Baja": "background-color: #E7F6EE; color: #18794E; font-weight: 700;",
+    }
+    status_styles = {
+        "En proceso": "background-color: #EAF2FF; color: #2457A6; font-weight: 700;",
+        "Resuelta": "background-color: #E7F6EE; color: #18794E; font-weight: 700;",
+    }
+
+    if "priority" in dataframe.columns:
+        styled = styled.map(
+            lambda value: priority_styles.get(str(value), ""),
+            subset=["priority"],
+        )
+    if "status" in dataframe.columns:
+        styled = styled.map(
+            lambda value: status_styles.get(str(value), ""),
+            subset=["status"],
+        )
+    return styled
 
 
 def metric_card(label, value, foot=""):
@@ -531,12 +680,32 @@ with st.sidebar:
         '<div class="ss-sidebar-sub">Plataforma inteligente de soporte</div>',
         unsafe_allow_html=True,
     )
-    page = st.radio(
-        "NAVEGACIÓN",
-        NAV_ITEMS,
-        label_visibility="collapsed",
-        key="main_navigation",
-    )
+    # Navegación mediante botones reales (sin radio buttons).
+    NAV_ICONS = {
+        "Dashboard": ":material/dashboard:",
+        "Nueva solicitud": ":material/add_circle:",
+        "Solicitudes": ":material/inbox:",
+        "Reportes": ":material/bar_chart:",
+        "Automatizaciones": ":material/auto_awesome:",
+        "Acerca del proyecto": ":material/info:",
+    }
+
+    if "main_navigation" not in st.session_state:
+        st.session_state["main_navigation"] = "Dashboard"
+
+    for nav_item in NAV_ITEMS:
+        is_active = st.session_state["main_navigation"] == nav_item
+        if st.button(
+            nav_item,
+            key=f"nav_{nav_item.lower().replace(' ', '_')}",
+            icon=NAV_ICONS[nav_item],
+            type="primary" if is_active else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state["main_navigation"] = nav_item
+            st.rerun()
+
+    page = st.session_state["main_navigation"]
     st.markdown("---")
     st.markdown(
         """
@@ -591,12 +760,70 @@ if page == "Dashboard":
                 columns=["Categoría", "Cantidad"]
             ).sort_values("Cantidad", ascending=True)
 
-            st.bar_chart(
-                category_df.set_index("Categoría"),
-                color="#7652ED",
-                height=270,
-                horizontal=True
+            # Cada categoría tiene un color propio para facilitar la lectura.
+            category_colors = {
+                "Acceso a la cuenta": "#7652ED",       # Morado
+                "Información general": "#3985D8",     # Azul
+                "Otros": "#8993A4",                   # Gris
+                "Pagos y facturación": "#E5A13B",     # Naranja
+                "Problema técnico": "#22A68A",        # Verde azulado
+            }
+            category_order = [
+                "Acceso a la cuenta",
+                "Información general",
+                "Otros",
+                "Pagos y facturación",
+                "Problema técnico",
+            ]
+            # Mantiene un color neutro para cualquier categoría inesperada.
+            category_df["Color"] = category_df["Categoría"].map(category_colors).fillna("#8993A4")
+
+            category_chart = (
+                alt.Chart(category_df)
+                .mark_bar(cornerRadiusEnd=5, height=25)
+                .encode(
+                    x=alt.X(
+                        "Cantidad:Q",
+                        title=None,
+                        axis=alt.Axis(
+                            tickMinStep=1,
+                            grid=True,
+                            gridColor="#E8E8F1",
+                            domain=False,
+                            tickColor="#D9D9E5",
+                            labelColor="#73758D",
+                        ),
+                    ),
+                    y=alt.Y(
+                        "Categoría:N",
+                        title=None,
+                        sort=alt.SortField(field="Cantidad", order="ascending"),
+                        axis=alt.Axis(
+                            labelColor="#62647A",
+                            labelLimit=150,
+                            domain=False,
+                            ticks=False,
+                        ),
+                    ),
+                    color=alt.Color(
+                        "Categoría:N",
+                        scale=alt.Scale(
+                            domain=category_order,
+                            range=[category_colors[name] for name in category_order],
+                        ),
+                        legend=None,
+                    ),
+                    tooltip=[
+                        alt.Tooltip("Categoría:N", title="Categoría"),
+                        alt.Tooltip("Cantidad:Q", title="Solicitudes", format="d"),
+                    ],
+                )
+                .properties(height=270)
+                .configure_view(strokeOpacity=0)
+                .configure_axis(labelFont="DM Sans", titleFont="DM Sans")
             )
+            st.altair_chart(category_chart, use_container_width=True)
+
         else:
             empty_state(
                 "Todavía no hay datos para mostrar. Registra una solicitud para comenzar.",
@@ -617,9 +844,9 @@ if page == "Dashboard":
                 ] if c in recent_df.columns
             ]
             st.dataframe(
-                recent_df[display_cols],
+                style_ticket_table(recent_df[display_cols]),
                 hide_index=True,
-                use_container_width=True
+                use_container_width=True,
             )
         else:
             empty_state(
@@ -711,7 +938,7 @@ elif page == "Solicitudes":
             ] if c in filtered.columns
         ]
         st.dataframe(
-            filtered[display_cols],
+            style_ticket_table(filtered[display_cols]),
             hide_index=True,
             use_container_width=True,
             column_config={
@@ -776,16 +1003,94 @@ elif page == "Reportes":
         with left:
             st.markdown("### Distribución por prioridad")
             if "priority" in df.columns:
+                priority_order = ["Alta", "Media", "Baja"]
+                priority_colors = {
+                    "Alta": "#D64550",   # Rojo: requiere atención inmediata
+                    "Media": "#E5A13B",  # Ámbar: seguimiento
+                    "Baja": "#22A06B",   # Verde: menor urgencia
+                }
                 priority_counts = df["priority"].value_counts()
-                st.bar_chart(priority_counts, color="#7652ED", height=260)
+                priority_data = pd.DataFrame({
+                    "Prioridad": priority_counts.index.astype(str),
+                    "Cantidad": priority_counts.values,
+                })
+                visible_priorities = [p for p in priority_order if p in priority_data["Prioridad"].tolist()]
+                priority_chart = (
+                    alt.Chart(priority_data)
+                    .mark_bar(width=54)
+                    .encode(
+                        x=alt.X(
+                            "Prioridad:N", title=None,
+                            sort=priority_order,
+                            axis=alt.Axis(labelAngle=0, labelColor="#62647A", domain=False, ticks=False),
+                        ),
+                        y=alt.Y(
+                            "Cantidad:Q", title=None,
+                            axis=alt.Axis(tickMinStep=1, grid=True, gridColor="#E8E8F1", domain=False, labelColor="#73758D"),
+                        ),
+                        color=alt.Color(
+                            "Prioridad:N",
+                            scale=alt.Scale(domain=priority_order, range=[priority_colors[p] for p in priority_order]),
+                            legend=None,
+                        ),
+                        tooltip=[
+                            alt.Tooltip("Prioridad:N", title="Prioridad"),
+                            alt.Tooltip("Cantidad:Q", title="Solicitudes", format="d"),
+                        ],
+                    )
+                    .properties(height=260)
+                    .configure_view(strokeOpacity=0)
+                    .configure_axis(labelFont="DM Sans", titleFont="DM Sans")
+                )
+                st.altair_chart(priority_chart, use_container_width=True)
         with right:
             st.markdown("### Estado de las solicitudes")
             if "status" in df.columns:
+                status_order = ["En proceso", "Resuelta"]
+                status_colors = {
+                    "En proceso": "#3985D8",  # Azul: trabajo pendiente
+                    "Resuelta": "#22A06B",    # Verde: completada
+                }
                 status_counts = df["status"].value_counts()
-                st.bar_chart(status_counts, color="#22A06B", height=260)
+                status_data = pd.DataFrame({
+                    "Estado": status_counts.index.astype(str),
+                    "Cantidad": status_counts.values,
+                })
+                status_chart = (
+                    alt.Chart(status_data)
+                    .mark_bar(width=64)
+                    .encode(
+                        x=alt.X(
+                            "Estado:N", title=None,
+                            sort=status_order,
+                            axis=alt.Axis(labelAngle=0, labelColor="#62647A", domain=False, ticks=False),
+                        ),
+                        y=alt.Y(
+                            "Cantidad:Q", title=None,
+                            axis=alt.Axis(tickMinStep=1, grid=True, gridColor="#E8E8F1", domain=False, labelColor="#73758D"),
+                        ),
+                        color=alt.Color(
+                            "Estado:N",
+                            scale=alt.Scale(domain=status_order, range=[status_colors[s] for s in status_order]),
+                            legend=None,
+                        ),
+                        tooltip=[
+                            alt.Tooltip("Estado:N", title="Estado"),
+                            alt.Tooltip("Cantidad:Q", title="Solicitudes", format="d"),
+                        ],
+                    )
+                    .properties(height=260)
+                    .configure_view(strokeOpacity=0)
+                    .configure_axis(labelFont="DM Sans", titleFont="DM Sans")
+                )
+                st.altair_chart(status_chart, use_container_width=True)
 
         st.markdown("### Detalle de registros")
-        st.dataframe(df, hide_index=True, use_container_width=True)
+        st.dataframe(
+            style_ticket_table(df),
+            hide_index=True,
+            use_container_width=True,
+        )
         csv_bytes = export_report(tickets)
         st.download_button(
             "↓  Descargar reporte CSV",
